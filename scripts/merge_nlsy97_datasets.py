@@ -4,7 +4,9 @@ Merge original NLSY97 extract with lifestyle additions
 """
 
 from pathlib import Path
+
 import pandas as pd
+
 from dsm_project.data.nlsy97_columns import (
     COLUMN_NAMES,
     LIFESTYLE_COLUMN_NAMES,
