@@ -17,33 +17,24 @@ from dsm_project.data.nlsy97_columns import (
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 DATA_DIR = PROJECT_ROOT / "data/local"
 
-ORIGINAL_CSV = (
-    DATA_DIR / "nlsy97_raw_physical_activity_chronic_pain.csv"
-)
+ORIGINAL_CSV = DATA_DIR / "nlsy97_raw_physical_activity_chronic_pain.csv"
 
-ADDITIONS_CSV = (
-    DATA_DIR / "nlsy97_raw_lifestyle_additions.csv"
-)
+ADDITIONS_CSV = DATA_DIR / "nlsy97_raw_lifestyle_additions.csv"
 
-OUTPUT_CSV = (
-    DATA_DIR / "nlsy97_renamed_lifestyle_additions.csv"
-)
+OUTPUT_CSV = DATA_DIR / "nlsy97_renamed_lifestyle_additions.csv"
 
 ID_COL = "R0000100"
 
 
 # Integrating the two datasets
 
+
 def main():
 
-    # Load both extracts 
-    original = pd.read_csv(
-        ORIGINAL_CSV, dtype=str, keep_default_na=False
-    )
+    # Load both extracts
+    original = pd.read_csv(ORIGINAL_CSV, dtype=str, keep_default_na=False)
 
-    additions = pd.read_csv(
-        ADDITIONS_CSV, dtype=str, keep_default_na=False
-    )
+    additions = pd.read_csv(ADDITIONS_CSV, dtype=str, keep_default_na=False)
 
     # Check columns
     if set(original.columns) != set(COLUMN_NAMES):
@@ -56,7 +47,6 @@ def main():
 
     # Validate respondent IDs
     for df in (original, additions):
-
         if not df[ID_COL].str.fullmatch(r"[1-9][0-9]*").all():
             raise ValueError("Invalid/missing respondent IDs found")
 

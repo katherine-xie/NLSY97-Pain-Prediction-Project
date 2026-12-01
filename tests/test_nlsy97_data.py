@@ -20,6 +20,7 @@ from dsm_project.data.nlsy97_columns import (
 FIXTURE_PATH = "data/fixtures/nlsy97_synthetic_fixture.csv"
 ADDITIONS_FIXTURE_PATH = "data/fixtures/nlsy97_synthetic_lifestyle_additions.csv"
 
+
 # Test structure of the synthetic dataset
 def test_fixture_structure():
 
@@ -86,6 +87,7 @@ def test_duplicate_respondent_ids():
 
 # Expanded tests for the merged dataset
 
+
 # Preparing the testing environment for new fixture
 @pytest.fixture
 def prepare_merge_script(tmp_path, monkeypatch):
@@ -95,23 +97,17 @@ def prepare_merge_script(tmp_path, monkeypatch):
     additions = pd.read_csv(ADDITIONS_FIXTURE_PATH)
 
     # Convert names to raw reference numbers
-    reverse_mapping = {
-        v: k
-        for k, v in (COLUMN_NAMES | LIFESTYLE_COLUMN_NAMES).items()
-    }
+    reverse_mapping = {v: k for k, v in (COLUMN_NAMES | LIFESTYLE_COLUMN_NAMES).items()}
 
     original = original.rename(columns=reverse_mapping)
     additions = additions.rename(columns=reverse_mapping)
 
     # Load the existing merge script
     script_path = (
-        Path(__file__).resolve().parents[1]
-        / "scripts/merge_nlsy97_datasets.py"
+        Path(__file__).resolve().parents[1] / "scripts/merge_nlsy97_datasets.py"
     )
 
-    spec = importlib.util.spec_from_file_location(
-        "merge_nlsy97_datasets", script_path
-    )
+    spec = importlib.util.spec_from_file_location("merge_nlsy97_datasets", script_path)
 
     assert spec is not None and spec.loader is not None
 
@@ -129,6 +125,7 @@ def prepare_merge_script(tmp_path, monkeypatch):
 
     return script
 
+
 # Verify structure of the expanded dataset
 def test_expanded_dataset_structure(prepare_merge_script):
 
@@ -139,6 +136,7 @@ def test_expanded_dataset_structure(prepare_merge_script):
     assert expanded.shape == (10, 55)
     assert expanded["respondent_id"].is_unique
     assert expanded["respondent_id"].notna().all()
+
 
 # Test correct respondent matching
 def test_merge_respondent_alignment(prepare_merge_script):
@@ -152,6 +150,7 @@ def test_merge_respondent_alignment(prepare_merge_script):
     assert respondent["sleep_hours_weeknight_2015"].iloc[0] == 7
     assert respondent["computer_use_category_2015"].iloc[0] == 6
 
+
 # Check that original values are preserved
 def test_original_values_preserved(prepare_merge_script):
 
@@ -160,10 +159,8 @@ def test_original_values_preserved(prepare_merge_script):
     original = pd.read_csv(FIXTURE_PATH)
     expanded = pd.read_csv(prepare_merge_script.OUTPUT_CSV)
 
-    pd.testing.assert_frame_equal(
-        original,
-        expanded[original.columns]
-    )
+    pd.testing.assert_frame_equal(original, expanded[original.columns])
+
 
 # Test duplicate respondent IDs
 def test_merge_duplicate_ids(prepare_merge_script):
@@ -178,6 +175,7 @@ def test_merge_duplicate_ids(prepare_merge_script):
     # Check that the merge script raises an error
     with pytest.raises(ValueError, match="Duplicate respondent IDs"):
         prepare_merge_script.main()
+
 
 # Test mismatched respondent IDs
 def test_merge_mismatched_ids(prepare_merge_script):

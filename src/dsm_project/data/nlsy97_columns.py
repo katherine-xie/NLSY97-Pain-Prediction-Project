@@ -41,20 +41,16 @@ COLUMN_NAMES = {
 LIFESTYLE_COLUMN_NAMES = {
     # Main job roster position
     "U0000100": "main_job_roster_index_2015",
-
     # Dietary habits
     "U1096600": "fruit_frequency_category_2015",
     "U1096700": "vegetable_frequency_category_2015",
     "U1096900": "fast_food_frequency_2015",
     "U1097000": "fast_food_frequency_unit_2015",
-
     # Screen time
     "U1099700": "computer_use_category_2015",
     "U1099800": "tv_viewing_category_2015",
-
     # Sleep
     "U1099900": "sleep_hours_weeknight_2015",
-
     # Occupation codes (2002 Census)
     "U1127100": "occupation_code_01_2015",
     "U1127200": "occupation_code_02_2015",
@@ -68,7 +64,6 @@ LIFESTYLE_COLUMN_NAMES = {
     "U1128000": "occupation_code_10_2015",
     "U1128100": "occupation_code_11_2015",
     "U1128200": "occupation_code_12_2015",
-
     # Current employment status for each roster position
     "U1341100": "current_job_flag_01_2015",
     "U1341200": "current_job_flag_02_2015",
