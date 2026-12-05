@@ -3,6 +3,7 @@ from __future__ import annotations
 import numpy as np
 from sklearn.base import BaseEstimator, ClassifierMixin
 
+
 def _stump_predict(
     X: np.ndarray,
     feature: int,

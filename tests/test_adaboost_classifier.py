@@ -1,4 +1,7 @@
 import numpy as np
+import pytest
+from sklearn.ensemble import AdaBoostClassifier as SklearnAdaBoostClassifier
+from sklearn.tree import DecisionTreeClassifier as SklearnDecisionTreeClassifier
 
 from dsm_project.algorithms.student.adaboost_classifier import (
     AdaBoostClassifier,
@@ -119,3 +122,55 @@ def test_adaboost_training():
     )
 
     assert len(model.estimators_) == len(model.estimator_weights_)
+
+
+def test_adaboost_validation():
+    """Check reproducibility and input validation."""
+
+    X = np.array([[0.0], [1.0], [2.0], [3.0]])
+    y = np.array([0, 0, 1, 1])
+
+    model1 = AdaBoostClassifier(n_estimators=10).fit(X, y)
+    model2 = AdaBoostClassifier(n_estimators=10).fit(X, y)
+
+    np.testing.assert_array_equal(
+        model1.predict(X),
+        model2.predict(X),
+    )
+
+    with pytest.raises(RuntimeError):
+        AdaBoostClassifier().predict(X)
+
+    with pytest.raises(ValueError):
+        AdaBoostClassifier(n_estimators=0).fit(X, y)
+
+    with pytest.raises(ValueError):
+        AdaBoostClassifier().fit(X, np.array([0, 0, 1, 2]))
+
+    with pytest.raises(ValueError):
+        model1.predict(np.array([[1.0, 2.0]]))
+
+
+def test_adaboost_against_sklearn():
+    """Compare predictions with scikit-learn AdaBoost."""
+
+    X = np.array([[-2.0], [-1.0], [1.0], [2.0]])
+    y = np.array([0, 0, 1, 1])
+
+    student = AdaBoostClassifier(n_estimators=10).fit(X, y)
+
+    reference = SklearnAdaBoostClassifier(
+        estimator=SklearnDecisionTreeClassifier(
+            max_depth=1,
+            random_state=42,
+        ),
+        n_estimators=10,
+        random_state=42,
+    ).fit(X, y)
+
+    np.testing.assert_array_equal(student.predict(X), y)
+
+    np.testing.assert_array_equal(
+        student.predict(X),
+        reference.predict(X),
+    )

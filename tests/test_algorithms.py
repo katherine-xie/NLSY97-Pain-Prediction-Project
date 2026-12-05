@@ -56,6 +56,7 @@ def test_estimators_reject_use_before_fit() -> None:
 
 def test_student_registry_exposes_only_explicit_implementations() -> None:
     assert registered_student_algorithms() == (
+        "adaboost_classifier",
         "batch_linear_regression",
         "batch_logistic_regression",
         "decision_tree_classifier",
