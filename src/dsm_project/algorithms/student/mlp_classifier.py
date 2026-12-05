@@ -1,4 +1,7 @@
+from __future__ import annotations
+
 import numpy as np
+from sklearn.base import BaseEstimator, ClassifierMixin
 
 
 def _sigmoid(z: np.ndarray) -> np.ndarray:
@@ -92,3 +95,104 @@ def _backward(
     db1 = np.sum(hidden_error, axis=0)
 
     return dW1, db1, dW2, db2
+
+
+class MLPClassifier(ClassifierMixin, BaseEstimator):
+    """Binary neural network classifier with one hidden layer."""
+
+    def __init__(
+        self,
+        hidden_units: int = 5,
+        learning_rate: float = 0.1,
+        n_iterations: int = 500,
+        random_state: int | None = 42,
+    ) -> None:
+        self.hidden_units = hidden_units
+        self.learning_rate = learning_rate
+        self.n_iterations = n_iterations
+        self.random_state = random_state
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -> MLPClassifier:
+        """Train the neural network using gradient descent."""
+
+        X = np.asarray(X, dtype=float)
+        y = np.asarray(y)
+
+        # Validate training data.
+        if X.ndim != 2 or X.shape[0] == 0 or X.shape[1] == 0:
+            raise ValueError("X must be a nonempty 2D array")
+
+        if y.ndim != 1 or len(y) != len(X):
+            raise ValueError("y must have one label per row")
+
+        if not np.isfinite(X).all():
+            raise ValueError("X must contain only finite values")
+
+        if not np.isin(y, [0, 1]).all():
+            raise ValueError("y must contain only 0 or 1")
+
+        # Validate model parameters.
+        if type(self.hidden_units) is not int or self.hidden_units < 1:
+            raise ValueError("hidden_units must be a positive integer")
+
+        if type(self.n_iterations) is not int or self.n_iterations < 1:
+            raise ValueError("n_iterations must be a positive integer")
+
+        if (
+            type(self.learning_rate) not in (int, float)
+            or not np.isfinite(self.learning_rate)
+            or self.learning_rate <= 0
+        ):
+            raise ValueError("learning_rate must be positive and finite")
+
+        if self.random_state is not None and (
+            type(self.random_state) is not int
+            or self.random_state < 0
+        ):
+            raise ValueError("random_state must be a nonnegative integer")
+
+        # Initialize random weights and zero biases.
+        rng = np.random.default_rng(self.random_state)
+        n_features = X.shape[1]
+
+        self.W1_ = rng.normal(
+            0, np.sqrt(2 / n_features),
+            size=(n_features, self.hidden_units),
+        )
+        self.b1_ = np.zeros(self.hidden_units)
+
+        self.W2_ = rng.normal(
+            0, np.sqrt(1 / self.hidden_units),
+            size=(self.hidden_units, 1),
+        )
+        self.b2_ = np.zeros(1)
+
+        # Record the loss during training.
+        self.loss_history_ = []
+
+        for _ in range(self.n_iterations):
+
+            # Step 1: Forward propagation.
+            hidden, probabilities = _forward(
+                X, self.W1_, self.b1_, self.W2_, self.b2_
+            )
+
+            # Step 2: Calculate and record the loss.
+            loss = _binary_cross_entropy(y, probabilities)
+            self.loss_history_.append(loss)
+
+            # Step 3: Backpropagation.
+            dW1, db1, dW2, db2 = _backward(
+                X, y, hidden, probabilities, self.W2_
+            )
+
+            # Step 4: Gradient descent.
+            self.W1_ -= self.learning_rate * dW1
+            self.b1_ -= self.learning_rate * db1
+            self.W2_ -= self.learning_rate * dW2
+            self.b2_ -= self.learning_rate * db2
+
+        self.n_features_in_ = n_features
+        self.classes_ = np.array([0, 1])
+
+        return self

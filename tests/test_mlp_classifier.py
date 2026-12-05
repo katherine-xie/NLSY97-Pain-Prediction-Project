@@ -1,6 +1,7 @@
 import numpy as np
 
 from dsm_project.algorithms.student.mlp_classifier import (
+    MLPClassifier,
     _backward,
     _binary_cross_entropy,
     _forward,
@@ -172,3 +173,35 @@ def test_backpropagation():
         numerical_gradient,
         atol=1e-6,
     )
+
+
+def test_mlp_training_reduces_loss():
+    """Check that gradient descent improves the model."""
+
+    # Simple dataset with two separable classes.
+    X = np.array([
+        [-2.0],
+        [-1.0],
+        [1.0],
+        [2.0],
+    ])
+
+    y = np.array([0, 0, 1, 1])
+
+    model = MLPClassifier(
+        hidden_units=5,
+        learning_rate=0.1,
+        n_iterations=500,
+        random_state=42,
+    )
+
+    model.fit(X, y)
+
+    # Training should record one loss per iteration.
+    assert len(model.loss_history_) == 500
+
+    # The final recorded loss should be smaller.
+    assert model.loss_history_[-1] < model.loss_history_[0]
+
+    # This simple problem should be learned well.
+    assert model.loss_history_[-1] < 0.1
