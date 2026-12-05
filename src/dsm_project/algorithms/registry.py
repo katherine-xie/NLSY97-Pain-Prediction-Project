@@ -6,8 +6,8 @@ from collections.abc import Callable
 from typing import Any
 
 from dsm_project.algorithms.linear import BatchLinearRegressor
-from dsm_project.algorithms.student.logistic_regression import BatchLogisticRegression
 from dsm_project.algorithms.student.knn_classifier import KNNClassifier
+from dsm_project.algorithms.student.logistic_regression import BatchLogisticRegression
 
 EstimatorFactory = Callable[..., Any]
 
