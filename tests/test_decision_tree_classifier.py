@@ -1,9 +1,12 @@
 import numpy as np
 
 from dsm_project.algorithms.student.decision_tree_classifier import (
+    DecisionTreeClassifier,
     _best_split,
+    _build_tree,
     _gini_impurity,
 )
+
 
 def test_gini_impurity():
     """Check Gini impurity for simple known examples"""
@@ -40,3 +43,81 @@ def test_best_split():
     # Feature 0, threshold 2.5 separates the classes
     assert result == (0, 2.5)
 
+
+def test_build_tree():
+    """Check that the tree creates the correct branches"""
+
+    X = np.array([
+        [1, 0],
+        [2, 1],
+        [3, 0],
+        [4, 1],
+    ])
+
+    y = np.array([0, 0, 1, 1])
+
+    # Build a small decision tree
+    tree = _build_tree(X, y, max_depth=2)
+
+    # The first split should use feature 0 at 2.5
+    assert tree["feature"] == 0
+    assert tree["threshold"] == 2.5
+
+    # The left group should predict class 0
+    assert tree["left"]["prediction"] == 0
+
+    # The right group should predict class 1
+    assert tree["right"]["prediction"] == 1
+
+
+def test_decision_tree_predictions():
+    """Check that the decision tree predicts correctly"""
+
+    # Training observations
+    X_train = np.array([
+        [1, 0],
+        [2, 1],
+        [3, 0],
+        [4, 1],
+    ])
+
+    y_train = np.array([0, 0, 1, 1])
+
+    # Train the decision tree
+    model = DecisionTreeClassifier(max_depth=2)
+    model.fit(X_train, y_train)
+
+    # Predict two new observations
+    X_test = np.array([
+        [1.5, 0],
+        [3.5, 1],
+    ])
+
+    predictions = model.predict(X_test)
+
+    # Check predictions
+    np.testing.assert_array_equal(predictions, [0, 1])
+
+
+def test_predict_probabilities():
+    """Check that the tree calculates probabilities correctly"""
+
+    X = np.array([[0], [0], [1], [1]])
+    y = np.array([0, 1, 1, 1])
+
+    model = DecisionTreeClassifier(max_depth=1)
+    model.fit(X, y)
+
+    # Make predictions for two observations
+    X_test = np.array([[0], [1]])
+
+    probabilities = model.predict_proba(X_test)
+
+    # The first leaf contains one 0 and one 1
+    # The second leaf contains two 1s
+    expected = [
+        [0.5, 0.5],
+        [0.0, 1.0],
+    ]
+
+    np.testing.assert_allclose(probabilities, expected)
