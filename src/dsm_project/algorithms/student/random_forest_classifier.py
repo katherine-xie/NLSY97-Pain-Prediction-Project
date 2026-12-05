@@ -132,3 +132,36 @@ class RandomForestClassifier(ClassifierMixin, BaseEstimator):
         self.max_features_ = max_features
 
         return self
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        """Average class probabilities from all trees."""
+
+        # Check that the forest has been trained.
+        if not hasattr(self, "estimators_"):
+            raise RuntimeError("Fit the forest before predicting")
+
+        X = np.asarray(X, dtype=float)
+
+        # Validate the prediction data.
+        if X.ndim != 2 or X.shape[1] != self.n_features_in_:
+            raise ValueError("X has the wrong number of features")
+
+        if not np.isfinite(X).all():
+            raise ValueError("X must contain only finite values")
+
+        # Collect predictions from every tree.
+        probabilities = []
+
+        for tree in self.estimators_:
+            probabilities.append(tree.predict_proba(X))
+
+        # Average probabilities across all trees.
+        return np.mean(probabilities, axis=0)
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        """Predict binary class labels using averaged probabilities."""
+
+        probabilities = self.predict_proba(X)
+
+        # Predict class 1 when its probability exceeds 0.5.
+        return (probabilities[:, 1] > 0.5).astype(int)
