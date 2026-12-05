@@ -1,4 +1,6 @@
 import numpy as np
+import pytest
+from sklearn.neural_network import MLPClassifier as SklearnMLPClassifier
 
 from dsm_project.algorithms.student.mlp_classifier import (
     MLPClassifier,
@@ -252,3 +254,105 @@ def test_mlp_predictions():
     expected = (probabilities[:, 1] > 0.5).astype(int)
 
     np.testing.assert_array_equal(predictions, expected)
+
+
+def test_mlp_invalid_inputs():
+    """Check that the model rejects invalid inputs."""
+
+    X = np.array([[-1.0], [1.0]])
+    y = np.array([0, 1])
+
+    # Predictions before training should fail.
+    with pytest.raises(RuntimeError):
+        MLPClassifier().predict(X)
+
+    # Labels must be binary.
+    with pytest.raises(ValueError):
+        MLPClassifier().fit(X, np.array([0, 2]))
+
+    # Input features must be finite.
+    with pytest.raises(ValueError):
+        MLPClassifier().fit(np.array([[np.nan], [1.0]]), y)
+
+    # Hyperparameters must be valid.
+    with pytest.raises(ValueError):
+        MLPClassifier(hidden_units=0).fit(X, y)
+
+    with pytest.raises(ValueError):
+        MLPClassifier(learning_rate=0).fit(X, y)
+
+    with pytest.raises(ValueError):
+        MLPClassifier(n_iterations=0).fit(X, y)
+
+    # Prediction features must match training features.
+    model = MLPClassifier(n_iterations=10).fit(X, y)
+
+    with pytest.raises(ValueError):
+        model.predict(np.array([[1.0, 2.0]]))
+
+
+def test_mlp_reproducibility():
+    """Check that a fixed random seed gives the same results."""
+
+    X = np.array([[-2.0], [-1.0], [1.0], [2.0]])
+    y = np.array([0, 0, 1, 1])
+
+    model1 = MLPClassifier(
+        n_iterations=100,
+        random_state=42,
+    ).fit(X, y)
+
+    model2 = MLPClassifier(
+        n_iterations=100,
+        random_state=42,
+    ).fit(X, y)
+
+    np.testing.assert_allclose(
+        model1.predict_proba(X),
+        model2.predict_proba(X),
+    )
+
+    np.testing.assert_allclose(
+        model1.loss_history_,
+        model2.loss_history_,
+    )
+
+
+def test_mlp_against_sklearn():
+    """Compare my MLP predictions with scikit-learn"""
+
+    X = np.array([
+        [-3.0],
+        [-2.0],
+        [-1.0],
+        [1.0],
+        [2.0],
+        [3.0],
+    ])
+
+    y = np.array([0, 0, 0, 1, 1, 1])
+
+    # My implementation
+    my_model = MLPClassifier(
+        hidden_units=5,
+        learning_rate=0.1,
+        n_iterations=1000,
+        random_state=42,
+    ).fit(X, y)
+
+    # Trusted reference implementation.
+    reference = SklearnMLPClassifier(
+        hidden_layer_sizes=(5,),
+        activation="relu",
+        solver="lbfgs",
+        max_iter=1000,
+        random_state=42,
+    ).fit(X, y)
+
+    # Both should correctly classify this simple dataset.
+    np.testing.assert_array_equal(my_model.predict(X), y)
+
+    np.testing.assert_array_equal(
+        my_model.predict(X),
+        reference.predict(X),
+    )

@@ -11,6 +11,7 @@ from dsm_project.algorithms.student.decision_tree_classifier import (
 )
 from dsm_project.algorithms.student.knn_classifier import KNNClassifier
 from dsm_project.algorithms.student.logistic_regression import BatchLogisticRegression
+from dsm_project.algorithms.student.mlp_classifier import MLPClassifier
 from dsm_project.algorithms.student.random_forest_classifier import (
     RandomForestClassifier,
 )
@@ -25,6 +26,7 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "batch_logistic_regression": BatchLogisticRegression,
     "decision_tree_classifier": DecisionTreeClassifier,
     "knn_classifier": KNNClassifier,
+    "mlp_classifier": MLPClassifier,
     "random_forest_classifier": RandomForestClassifier,
 }
 
