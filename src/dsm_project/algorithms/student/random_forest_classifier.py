@@ -1,4 +1,11 @@
+from __future__ import annotations
+
 import numpy as np
+from sklearn.base import BaseEstimator, ClassifierMixin
+
+from dsm_project.algorithms.student.decision_tree_classifier import (
+    DecisionTreeClassifier,
+)
 
 
 def _bootstrap_sample(
@@ -19,3 +26,109 @@ def _bootstrap_sample(
     y_sample = y[indices]
 
     return X_sample, y_sample
+
+
+class RandomForestClassifier(ClassifierMixin, BaseEstimator):
+    """Binary random forest classifier using student-written trees.
+
+    Parameters
+    ----------
+    n_estimators : int, default=10
+        Number of decision trees to train.
+    max_depth : int, default=3
+        Maximum depth of each tree.
+    min_samples_split : int, default=2
+        Minimum number of observations required to split a node.
+    max_features : int or None, default=None
+        Number of features considered at each split.
+        None means use the square root of the feature count.
+    random_state : int or None, default=None
+        Random seed for reproducibility.
+    """
+
+    def __init__(
+        self,
+        n_estimators: int = 10,
+        max_depth: int = 3,
+        min_samples_split: int = 2,
+        max_features: int | None = None,
+        random_state: int | None = None,
+    ) -> None:
+        self.n_estimators = n_estimators
+        self.max_depth = max_depth
+        self.min_samples_split = min_samples_split
+        self.max_features = max_features
+        self.random_state = random_state
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -> RandomForestClassifier:
+        """Train multiple decision trees on bootstrap samples."""
+
+        X = np.asarray(X, dtype=float)
+        y = np.asarray(y)
+
+        # Validate the training data.
+        if X.ndim != 2 or X.shape[0] == 0 or X.shape[1] == 0:
+            raise ValueError("X must be a nonempty 2D array")
+
+        if y.ndim != 1 or len(y) != len(X):
+            raise ValueError("y must contain one label per training row")
+
+        if not np.isfinite(X).all():
+            raise ValueError("X must contain only finite values")
+
+        if not np.isin(y, [0, 1]).all():
+            raise ValueError("y must contain only 0 or 1")
+
+        # Validate the number of trees.
+        if type(self.n_estimators) is not int or self.n_estimators < 1:
+            raise ValueError("n_estimators must be a positive integer")
+
+        # Validate the random seed.
+        if self.random_state is not None:
+            if type(self.random_state) is not int or self.random_state < 0:
+                raise ValueError("random_state must be a nonnegative integer")
+
+        # Default: consider sqrt(number of features) per split.
+        if self.max_features is None:
+            max_features = max(1, int(np.sqrt(X.shape[1])))
+        else:
+            max_features = self.max_features
+
+        if (
+            type(max_features) is not int
+            or not 1 <= max_features <= X.shape[1]
+        ):
+            raise ValueError("max_features must be between 1 and n_features")
+
+        # Create a reproducible random number generator.
+        rng = np.random.default_rng(self.random_state)
+
+        # Store the trained decision trees.
+        self.estimators_ = []
+
+        for _ in range(self.n_estimators):
+
+            # Create a different bootstrap sample for each tree.
+            X_sample, y_sample = _bootstrap_sample(X, y, rng)
+
+            # Generate a random seed for this tree.
+            tree_seed = int(rng.integers(0, 2**32 - 1))
+
+            # Create and train a decision tree.
+            tree = DecisionTreeClassifier(
+                max_depth=self.max_depth,
+                min_samples_split=self.min_samples_split,
+                max_features=max_features,
+                random_state=tree_seed,
+            )
+
+            tree.fit(X_sample, y_sample)
+
+            # Save the trained tree.
+            self.estimators_.append(tree)
+
+        self.n_features_in_ = X.shape[1]
+        self.classes_ = np.array([0, 1])
+        self.max_features_ = max_features
+
+        return self
