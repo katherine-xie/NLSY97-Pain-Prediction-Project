@@ -196,3 +196,47 @@ class MLPClassifier(ClassifierMixin, BaseEstimator):
         self.classes_ = np.array([0, 1])
 
         return self
+
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        """Predict probabilities for classes 0 and 1."""
+
+        # Make sure the model has been trained.
+        if not hasattr(self, "W1_"):
+            raise RuntimeError("Fit the model before predicting")
+
+        X = np.asarray(X, dtype=float)
+
+        # Validate the prediction data.
+        if X.ndim != 2 or X.shape[1] != self.n_features_in_:
+            raise ValueError("X has the wrong number of features")
+
+        if not np.isfinite(X).all():
+            raise ValueError("X must contain only finite values")
+
+        # Use the learned weights for forward propagation.
+        _, probabilities = _forward(
+            X,
+            self.W1_,
+            self.b1_,
+            self.W2_,
+            self.b2_,
+        )
+
+        # Convert probabilities from (n, 1) to (n,).
+        probability_one = probabilities.ravel()
+
+        # Return probabilities for both classes.
+        return np.column_stack(
+            [1 - probability_one, probability_one]
+        )
+
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        """Predict binary class labels."""
+
+        # Get the estimated class probabilities.
+        probabilities = self.predict_proba(X)
+
+        # Predict class 1 when its probability exceeds 0.5.
+        return (probabilities[:, 1] > 0.5).astype(int)

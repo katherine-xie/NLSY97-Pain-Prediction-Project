@@ -205,3 +205,50 @@ def test_mlp_training_reduces_loss():
 
     # This simple problem should be learned well.
     assert model.loss_history_[-1] < 0.1
+
+
+def test_mlp_predictions():
+    """Check predictions using learned weights."""
+
+    # Simple binary classification problem.
+    X = np.array([
+        [-2.0],
+        [-1.0],
+        [1.0],
+        [2.0],
+    ])
+
+    y = np.array([0, 0, 1, 1])
+
+    # Train the neural network.
+    model = MLPClassifier(
+        hidden_units=5,
+        learning_rate=0.1,
+        n_iterations=500,
+        random_state=42,
+    ).fit(X, y)
+
+    # Predict the training observations.
+    probabilities = model.predict_proba(X)
+    predictions = model.predict(X)
+
+    # Check the output shapes.
+    assert probabilities.shape == (4, 2)
+    assert predictions.shape == (4,)
+
+    # Each row's probabilities should sum to 1.
+    np.testing.assert_allclose(
+        probabilities.sum(axis=1),
+        np.ones(4),
+    )
+
+    # All probabilities must be between 0 and 1.
+    assert np.all((probabilities >= 0) & (probabilities <= 1))
+
+    # The model should learn this simple training problem.
+    np.testing.assert_array_equal(predictions, y)
+
+    # Predict must agree with the probability threshold.
+    expected = (probabilities[:, 1] > 0.5).astype(int)
+
+    np.testing.assert_array_equal(predictions, expected)
