@@ -7,17 +7,18 @@ from sklearn.base import BaseEstimator, ClassifierMixin
 
 
 def _gini_impurity(labels: np.ndarray) -> float:
-    """Calculate Gini impurity for binary class labels.
+    """
+    Calculate Gini impurity for binary class labels
 
     Parameters
     ----------
     labels : np.ndarray
-        Array containing class labels (0 or 1).
+        Array containing class labels (0 or 1)
 
     Returns
     -------
     float
-        Gini impurity, between 0 and 0.5.
+        Gini impurity, between 0 and 0.5
     """
 
     # An empty group has no impurity
@@ -151,7 +152,8 @@ def _build_tree(
 
 
 class DecisionTreeClassifier(ClassifierMixin, BaseEstimator):
-    """Binary decision tree classifier using Gini impurity
+    """
+    Binary decision tree classifier using Gini impurity
 
     Parameters
     ----------
@@ -277,10 +279,7 @@ class DecisionTreeClassifier(ClassifierMixin, BaseEstimator):
             feature = node["feature"]
             threshold = node["threshold"]
 
-            if row[feature] <= threshold:
-                node = node["left"]
-            else:
-                node = node["right"]
+            node = node["left"] if row[feature] <= threshold else node["right"]
 
         # Return the prediction stored at the leaf
         return int(node["prediction"])

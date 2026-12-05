@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 from sklearn.tree import DecisionTreeClassifier as SklearnDecisionTreeClassifier
 
 from dsm_project.algorithms.student.decision_tree_classifier import (

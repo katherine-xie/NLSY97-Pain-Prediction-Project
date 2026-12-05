@@ -11,8 +11,6 @@ from dsm_project.algorithms.student.decision_tree_classifier import (
 )
 from dsm_project.algorithms.student.knn_classifier import KNNClassifier
 from dsm_project.algorithms.student.logistic_regression import BatchLogisticRegression
-from dsm_project.algorithms.student.knn_classifier import KNNClassifier
-from dsm_project.algorithms.student.logistic_regression import BatchLogisticRegression
 
 EstimatorFactory = Callable[..., Any]
 
