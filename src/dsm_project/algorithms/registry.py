@@ -6,6 +6,7 @@ from collections.abc import Callable
 from typing import Any
 
 from dsm_project.algorithms.linear import BatchLinearRegressor
+from dsm_project.algorithms.student.adaboost_classifier import AdaBoostClassifier
 from dsm_project.algorithms.student.decision_tree_classifier import (
     DecisionTreeClassifier,
 )
@@ -22,6 +23,7 @@ EstimatorFactory = Callable[..., Any]
 # reviewed implementations here; trusted-library references do not belong in
 # this mapping.
 STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
+    "adaboost_classifier": AdaBoostClassifier,
     "batch_linear_regression": BatchLinearRegressor,
     "batch_logistic_regression": BatchLogisticRegression,
     "decision_tree_classifier": DecisionTreeClassifier,
