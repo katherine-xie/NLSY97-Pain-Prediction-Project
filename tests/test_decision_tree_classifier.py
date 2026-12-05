@@ -1,4 +1,7 @@
 import numpy as np
+import pytest
+
+from sklearn.tree import DecisionTreeClassifier as SklearnDecisionTreeClassifier
 
 from dsm_project.algorithms.student.decision_tree_classifier import (
     DecisionTreeClassifier,
@@ -121,3 +124,65 @@ def test_predict_probabilities():
     ]
 
     np.testing.assert_allclose(probabilities, expected)
+
+
+def test_against_sklearn():
+    """Compare my decision tree with scikit-learn"""
+
+    X = np.array([[0], [0], [1], [1]])
+    y = np.array([0, 1, 1, 1])
+
+    X_test = np.array([[0], [1]])
+
+    # My implementation
+    my_model = DecisionTreeClassifier(max_depth=1)
+    my_model.fit(X, y)
+
+    # Scikit-learn implementation
+    reference = SklearnDecisionTreeClassifier(
+        max_depth=1,
+        criterion="gini",
+        random_state=42,
+    )
+    reference.fit(X, y)
+
+    # Compare predicted classes
+    np.testing.assert_array_equal(
+        my_model.predict(X_test),
+        reference.predict(X_test),
+    )
+
+    # Compare predicted probabilities
+    np.testing.assert_allclose(
+        my_model.predict_proba(X_test),
+        reference.predict_proba(X_test),
+    )
+
+
+def test_invalid_inputs():
+    """Check that the classifier rejects invalid inputs"""
+
+    X = np.array([[0], [1], [2], [3]])
+    y = np.array([0, 0, 1, 1])
+
+    # Maximum depth must be positive
+    with pytest.raises(ValueError):
+        DecisionTreeClassifier(max_depth=0).fit(X, y)
+
+    # Minimum split size must be at least 2
+    with pytest.raises(ValueError):
+        DecisionTreeClassifier(min_samples_split=1).fit(X, y)
+
+    # Only binary labels are supported
+    with pytest.raises(ValueError):
+        DecisionTreeClassifier().fit(X, [0, 1, 2, 3])
+
+    # Prediction before fitting should raise an error
+    with pytest.raises(RuntimeError):
+        DecisionTreeClassifier().predict([[1]])
+
+    # Prediction data must have the correct dimensions
+    model = DecisionTreeClassifier().fit(X, y)
+
+    with pytest.raises(ValueError):
+        model.predict([[1, 2]])
