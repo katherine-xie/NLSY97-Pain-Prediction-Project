@@ -185,3 +185,77 @@ def test_invalid_inputs():
 
     with pytest.raises(ValueError):
         model.predict([[1, 2]])
+
+
+def test_random_feature_selection():
+    """Check that splits use only the selected features."""
+
+    # Feature 0 can separate the classes.
+    # Feature 1 is constant and cannot separate them.
+    X = np.array([
+        [0, 10],
+        [1, 10],
+        [2, 10],
+        [3, 10],
+    ])
+
+    y = np.array([0, 0, 1, 1])
+
+    # Seed 0 selects feature 1.
+    result = _best_split(
+        X, y,
+        max_features=1,
+        rng=np.random.default_rng(0),
+    )
+
+    # No useful split exists using only feature 1.
+    assert result is None
+
+    # Seed 1 selects feature 0.
+    result = _best_split(
+        X, y,
+        max_features=1,
+        rng=np.random.default_rng(1),
+    )
+
+    # Feature 0 separates the classes at 1.5.
+    assert result == (0, 1.5)
+
+
+def test_random_features_during_tree_building():
+    """Check random feature selection and reproducibility"""
+
+    # Only feature 0 can separate the classes
+    X = np.array([
+        [0, 10],
+        [1, 10],
+        [2, 10],
+        [3, 10],
+    ])
+    y = np.array([0, 0, 1, 1])
+
+    # Fit two trees using the same random seed
+    tree1 = DecisionTreeClassifier(
+        max_features=1,
+        random_state=1,
+    ).fit(X, y)
+
+    tree2 = DecisionTreeClassifier(
+        max_features=1,
+        random_state=1,
+    ).fit(X, y)
+
+    # Both trees should have identical structures
+    assert tree1.tree_ == tree2.tree_
+
+    # This seed selects feature 0 at the root
+    assert tree1.tree_["feature"] == 0
+
+    # This seed selects feature 1, which is constant
+    tree3 = DecisionTreeClassifier(
+        max_features=1,
+        random_state=0,
+    ).fit(X, y)
+
+    # No useful root split is available from feature 1
+    assert "feature" not in tree3.tree_

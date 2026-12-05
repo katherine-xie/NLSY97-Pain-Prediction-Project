@@ -35,7 +35,13 @@ def _gini_impurity(labels: np.ndarray) -> float:
     return float(impurity)
 
 
-def _best_split(X: np.ndarray, y: np.ndarray) -> tuple[int, float] | None:
+def _best_split(
+    X: np.ndarray,
+    y: np.ndarray,
+    max_features: int | None = None,
+    rng: np.random.Generator | None = None,
+) -> tuple[int, float] | None:
+
     """Find the feature and threshold that give the best split"""
 
     num_samples, num_features = X.shape
@@ -45,8 +51,27 @@ def _best_split(X: np.ndarray, y: np.ndarray) -> tuple[int, float] | None:
     best_feature = None
     best_threshold = None
 
+    # Determine which features to consider.
+    if max_features is None:
+        # Regular decision tree: consider all features.
+        feature_indices = range(num_features)
+
+    else:
+        # Random forest: consider a random subset.
+        if not 1 <= max_features <= num_features:
+            raise ValueError("max_features must be between 1 and num_features")
+
+        if rng is None:
+            raise ValueError("rng is required for random feature selection")
+
+        feature_indices = rng.choice(
+            num_features,
+            size=max_features,
+            replace=False,
+        )
+
     # Try each feature
-    for feature in range(num_features):
+    for feature in feature_indices:
 
         # Find the unique values of this feature
         values = np.unique(X[:, feature])
@@ -90,6 +115,8 @@ def _build_tree(
     depth: int = 0,
     max_depth: int = 3,
     min_samples_split: int = 2,
+    max_features: int | None = None,
+    rng: np.random.Generator | None = None,
 ) -> dict[str, Any]:
     
     """Build a decision tree using recursive binary splitting"""
@@ -113,7 +140,12 @@ def _build_tree(
         return leaf
 
     # Find the best split for this group
-    split = _best_split(X, y)
+    split = _best_split(
+        X,
+        y,
+        max_features=max_features,
+        rng=rng,
+    )
 
     # Stop if no split improves impurity
     if split is None:
@@ -129,18 +161,23 @@ def _build_tree(
     left_tree = _build_tree(
         X[left_mask],
         y[left_mask],
-        depth + 1,
-        max_depth,
-        min_samples_split,
+        depth=depth + 1,
+        max_depth=max_depth,
+        min_samples_split=min_samples_split,
+        max_features=max_features,
+        rng=rng,
     )
 
     right_tree = _build_tree(
         X[right_mask],
         y[right_mask],
-        depth + 1,
-        max_depth,
-        min_samples_split,
+        depth=depth + 1,
+        max_depth=max_depth,
+        min_samples_split=min_samples_split,
+        max_features=max_features,
+        rng=rng,
     )
+
 
     # Return the completed decision node
     return {
@@ -167,9 +204,13 @@ class DecisionTreeClassifier(ClassifierMixin, BaseEstimator):
         self,
         max_depth: int = 3,
         min_samples_split: int = 2,
+        max_features: int | None = None,
+        random_state: int | None = None,
     ) -> None:
         self.max_depth = max_depth
         self.min_samples_split = min_samples_split
+        self.max_features = max_features
+        self.random_state = random_state
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> DecisionTreeClassifier:
         """Build a decision tree from training data"""
@@ -197,13 +238,34 @@ class DecisionTreeClassifier(ClassifierMixin, BaseEstimator):
         if not np.isin(y, [0, 1]).all():
             raise ValueError("y must contain only 0 or 1")
 
+        # Validate random feature selection settings.
+        if self.max_features is not None:
+            if (
+                type(self.max_features) is not int
+                or not 1 <= self.max_features <= X.shape[1]
+            ):
+                raise ValueError(
+                    "max_features must be between 1 and the number of features"
+                )
+
+        if self.random_state is not None:
+            if type(self.random_state) is not int or self.random_state < 0:
+                raise ValueError("random_state must be a nonnegative integer")
+
+        # Create the random number generator.
+        rng = np.random.default_rng(self.random_state)
+
+
         # Build and store the decision tree
         self.tree_ = _build_tree(
             X,
             y,
             max_depth=self.max_depth,
             min_samples_split=self.min_samples_split,
+            max_features=self.max_features,
+            rng=rng,
         )
+
 
         self.n_features_in_ = X.shape[1]
         self.classes_ = np.array([0, 1])
