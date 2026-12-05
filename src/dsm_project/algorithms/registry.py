@@ -1,4 +1,4 @@
-"""Explicit registry for student-owned algorithm implementations."""
+"""Explicit registry for student-owned algorithm implementations"""
 
 from __future__ import annotations
 
@@ -6,6 +6,9 @@ from collections.abc import Callable
 from typing import Any
 
 from dsm_project.algorithms.linear import BatchLinearRegressor
+from dsm_project.algorithms.student.decision_tree_classifier import (
+    DecisionTreeClassifier,
+)
 from dsm_project.algorithms.student.knn_classifier import KNNClassifier
 from dsm_project.algorithms.student.logistic_regression import BatchLogisticRegression
 
@@ -17,6 +20,7 @@ EstimatorFactory = Callable[..., Any]
 STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "batch_linear_regression": BatchLinearRegressor,
     "batch_logistic_regression": BatchLogisticRegression,
+    "decision_tree_classifier": DecisionTreeClassifier,
     "knn_classifier": KNNClassifier,
 }
 
