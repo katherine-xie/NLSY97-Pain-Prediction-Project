@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import numpy as np
-
+from sklearn.base import BaseEstimator, ClassifierMixin
 
 def _stump_predict(
     X: np.ndarray,
@@ -149,3 +149,132 @@ def _update_weights(
 
     # Normalize so all weights sum to 1.
     return updated_weights / updated_weights.sum()
+
+
+class AdaBoostClassifier(ClassifierMixin, BaseEstimator):
+    """Binary AdaBoost classifier using weighted decision stumps."""
+
+    def __init__(self, n_estimators: int = 50) -> None:
+        self.n_estimators = n_estimators
+
+    def fit(self, X: np.ndarray, y: np.ndarray) -> AdaBoostClassifier:
+        """Train decision stumps with adaptive observation weights."""
+
+        X = np.asarray(X, dtype=float)
+        y = np.asarray(y)
+
+        # Validate inputs.
+        if X.ndim != 2 or X.shape[0] == 0 or X.shape[1] == 0:
+            raise ValueError("X must be a nonempty 2D array")
+
+        if y.ndim != 1 or len(y) != len(X):
+            raise ValueError("y must have one label per row")
+
+        if not np.isfinite(X).all():
+            raise ValueError("X must contain only finite values")
+
+        if not np.isin(y, [0, 1]).all():
+            raise ValueError("y must contain only 0 or 1")
+
+        if type(self.n_estimators) is not int or self.n_estimators < 1:
+            raise ValueError("n_estimators must be a positive integer")
+
+        # Give all observations equal initial weights.
+        weights = np.full(len(X), 1 / len(X))
+
+        self.estimators_ = []
+        self.estimator_weights_ = []
+        self.estimator_errors_ = []
+
+        for _ in range(self.n_estimators):
+
+            # Step 1: Find the best weighted decision stump.
+            feature, threshold, polarity, error = _best_stump(
+                X, y, weights
+            )
+
+            # Stop if the stump is no better than chance.
+            if error >= 0.5 - 1e-12:
+                break
+
+            # Step 2: Get the stump predictions.
+            predictions = _stump_predict(
+                X, feature, threshold, polarity
+            )
+
+            # Step 3: Calculate the stump's voting weight.
+            alpha = _stump_weight(error)
+
+            # Step 4: Store the stump and its weight.
+            self.estimators_.append(
+                (feature, threshold, polarity)
+            )
+            self.estimator_weights_.append(alpha)
+            self.estimator_errors_.append(error)
+
+            # Stop early if the stump is perfect.
+            if error <= 1e-12:
+                break
+
+            # Step 5: Update observation weights.
+            weights = _update_weights(
+                y, predictions, weights, alpha
+            )
+
+        self.n_features_in_ = X.shape[1]
+        self.classes_ = np.array([0, 1])
+
+        return self
+
+    def decision_function(self, X: np.ndarray) -> np.ndarray:
+        """Calculate weighted voting scores."""
+
+        if not hasattr(self, "estimators_"):
+            raise RuntimeError("Fit the model before predicting")
+
+        X = np.asarray(X, dtype=float)
+
+        if X.ndim != 2 or X.shape[1] != self.n_features_in_:
+            raise ValueError("X has the wrong number of features")
+
+        if not np.isfinite(X).all():
+            raise ValueError("X must contain only finite values")
+
+        scores = np.zeros(len(X))
+
+        # Each stump contributes its weighted vote.
+        for (feature, threshold, polarity), alpha in zip(
+            self.estimators_,
+            self.estimator_weights_,
+            strict=True,
+        ):
+            predictions = _stump_predict(
+                X, feature, threshold, polarity
+            )
+
+            # Convert labels 0/1 into votes -1/+1.
+            votes = 2 * predictions - 1
+            scores += alpha * votes
+
+        return scores
+
+    def predict(self, X: np.ndarray) -> np.ndarray:
+        """Predict binary class labels using weighted voting."""
+
+        scores = self.decision_function(X)
+
+        return (scores > 0).astype(int)
+
+    def predict_proba(self, X: np.ndarray) -> np.ndarray:
+        """Convert weighted voting scores into probabilities."""
+
+        scores = self.decision_function(X)
+
+        # Prevent exponential overflow.
+        scores = np.clip(scores, -350, 350)
+
+        probability_one = 1 / (1 + np.exp(-2 * scores))
+
+        return np.column_stack(
+            [1 - probability_one, probability_one]
+        )

@@ -1,6 +1,7 @@
 import numpy as np
 
 from dsm_project.algorithms.student.adaboost_classifier import (
+    AdaBoostClassifier,
     _best_stump,
     _stump_predict,
     _stump_weight,
@@ -91,3 +92,30 @@ def test_weight_update():
 
     np.testing.assert_allclose(updated, expected)
     assert np.isclose(updated.sum(), 1)
+
+
+def test_adaboost_training():
+    """Check that multiple stumps learn a simple dataset."""
+
+    X = np.arange(7, dtype=float).reshape(-1, 1)
+    y = np.array([0, 0, 1, 0, 1, 1, 1])
+
+    model = AdaBoostClassifier(n_estimators=20).fit(X, y)
+
+    # The dataset requires more than one useful stump.
+    assert len(model.estimators_) > 1
+    assert len(model.estimators_) <= 20
+
+    # Verify the ensemble predictions.
+    np.testing.assert_array_equal(model.predict(X), y)
+
+    probabilities = model.predict_proba(X)
+
+    assert probabilities.shape == (7, 2)
+
+    np.testing.assert_allclose(
+        probabilities.sum(axis=1),
+        np.ones(7),
+    )
+
+    assert len(model.estimators_) == len(model.estimator_weights_)
