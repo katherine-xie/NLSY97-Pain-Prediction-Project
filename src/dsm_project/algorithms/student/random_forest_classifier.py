@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 import numpy as np
+import pytest
 from sklearn.base import BaseEstimator, ClassifierMixin
+from sklearn.ensemble import RandomForestClassifier as SklearnRandomForestClassifier
 
 from dsm_project.algorithms.student.decision_tree_classifier import (
     DecisionTreeClassifier,
@@ -84,9 +86,11 @@ class RandomForestClassifier(ClassifierMixin, BaseEstimator):
             raise ValueError("n_estimators must be a positive integer")
 
         # Validate the random seed.
-        if self.random_state is not None:
-            if type(self.random_state) is not int or self.random_state < 0:
-                raise ValueError("random_state must be a nonnegative integer")
+        if self.random_state is not None and (
+            type(self.random_state) is not int 
+            or self.random_state < 0
+        ):
+            raise ValueError("random_state must be a nonnegative integer")
 
         # Default: consider sqrt(number of features) per split.
         if self.max_features is None:
@@ -165,3 +169,76 @@ class RandomForestClassifier(ClassifierMixin, BaseEstimator):
 
         # Predict class 1 when its probability exceeds 0.5.
         return (probabilities[:, 1] > 0.5).astype(int)
+
+
+def test_invalid_inputs():
+    """Check that the forest rejects invalid inputs."""
+
+    X = np.array([
+        [0, 0],
+        [1, 1],
+        [2, 0],
+        [3, 1],
+    ])
+    y = np.array([0, 0, 1, 1])
+
+    # Number of trees must be positive.
+    with pytest.raises(ValueError):
+        RandomForestClassifier(n_estimators=0).fit(X, y)
+
+    # Cannot select more features than exist.
+    with pytest.raises(ValueError):
+        RandomForestClassifier(max_features=3).fit(X, y)
+
+    # Random seed cannot be negative.
+    with pytest.raises(ValueError):
+        RandomForestClassifier(random_state=-1).fit(X, y)
+
+    # Only binary labels are supported.
+    with pytest.raises(ValueError):
+        RandomForestClassifier().fit(X, [0, 1, 2, 3])
+
+    # Prediction before fitting should raise an error.
+    with pytest.raises(RuntimeError):
+        RandomForestClassifier().predict(X)
+
+    # Prediction data must have the correct number of features.
+    model = RandomForestClassifier().fit(X, y)
+
+    with pytest.raises(ValueError):
+        model.predict([[1, 2, 3]])
+
+
+def test_against_sklearn():
+    """Compare my random forest with scikit-learn."""
+
+    # Create a simple dataset with two clearly separated classes.
+    X = np.array([[0.0]] * 30 + [[1.0]] * 30)
+    y = np.array([0] * 30 + [1] * 30)
+
+    X_test = np.array([[0.0], [1.0]])
+
+    # My implementation
+    my_model = RandomForestClassifier(
+        n_estimators=9,
+        max_depth=2,
+        random_state=42,
+    ).fit(X, y)
+
+    # Scikit-learn implementation
+    reference = SklearnRandomForestClassifier(
+        n_estimators=9,
+        max_depth=2,
+        random_state=42,
+    ).fit(X, y)
+
+    # Both models should correctly classify the observations.
+    np.testing.assert_array_equal(
+        my_model.predict(X_test),
+        [0, 1],
+    )
+
+    np.testing.assert_array_equal(
+        my_model.predict(X_test),
+        reference.predict(X_test),
+    )

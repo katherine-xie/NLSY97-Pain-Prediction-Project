@@ -239,18 +239,18 @@ class DecisionTreeClassifier(ClassifierMixin, BaseEstimator):
             raise ValueError("y must contain only 0 or 1")
 
         # Validate random feature selection settings.
-        if self.max_features is not None:
-            if (
-                type(self.max_features) is not int
-                or not 1 <= self.max_features <= X.shape[1]
-            ):
-                raise ValueError(
-                    "max_features must be between 1 and the number of features"
-                )
+        if self.max_features is not None and (
+            type(self.max_features) is not int
+            or not 1 <= self.max_features <= X.shape[1]
+        ):
+            raise ValueError(
+                "max_features must be between 1 and the number of features"
+            )
 
-        if self.random_state is not None:
-            if type(self.random_state) is not int or self.random_state < 0:
-                raise ValueError("random_state must be a nonnegative integer")
+        if self.random_state is not None and (
+            type(self.random_state) is not int 
+            or self.random_state < 0):
+            raise ValueError("random_state must be a nonnegative integer")
 
         # Create the random number generator.
         rng = np.random.default_rng(self.random_state)

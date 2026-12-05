@@ -5,6 +5,7 @@ from dsm_project.algorithms.student.random_forest_classifier import (
     _bootstrap_sample,
 )
 
+
 def test_bootstrap_sample():
     """Check bootstrap sampling and reproducibility."""
 
@@ -73,7 +74,7 @@ def test_forest_training():
     ).fit(X, y)
 
     # Both forests should contain identical trees.
-    for tree1, tree2 in zip(forest.estimators_, forest2.estimators_):
+    for tree1, tree2 in zip(forest.estimators_, forest2.estimators_, strict=False):
         assert tree1.tree_ == tree2.tree_
 
 
