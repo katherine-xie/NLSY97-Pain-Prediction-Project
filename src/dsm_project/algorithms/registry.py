@@ -1,4 +1,4 @@
-"""Explicit registry for student-owned algorithm implementations."""
+"""Explicit registry for student-owned algorithm implementations"""
 
 from __future__ import annotations
 
@@ -6,7 +6,16 @@ from collections.abc import Callable
 from typing import Any
 
 from dsm_project.algorithms.linear import BatchLinearRegressor
+from dsm_project.algorithms.student.adaboost_classifier import AdaBoostClassifier
+from dsm_project.algorithms.student.decision_tree_classifier import (
+    DecisionTreeClassifier,
+)
+from dsm_project.algorithms.student.knn_classifier import KNNClassifier
 from dsm_project.algorithms.student.logistic_regression import BatchLogisticRegression
+from dsm_project.algorithms.student.mlp_classifier import MLPClassifier
+from dsm_project.algorithms.student.random_forest_classifier import (
+    RandomForestClassifier,
+)
 
 EstimatorFactory = Callable[..., Any]
 
@@ -14,8 +23,13 @@ EstimatorFactory = Callable[..., Any]
 # reviewed implementations here; trusted-library references do not belong in
 # this mapping.
 STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
+    "adaboost_classifier": AdaBoostClassifier,
     "batch_linear_regression": BatchLinearRegressor,
     "batch_logistic_regression": BatchLogisticRegression,
+    "decision_tree_classifier": DecisionTreeClassifier,
+    "knn_classifier": KNNClassifier,
+    "mlp_classifier": MLPClassifier,
+    "random_forest_classifier": RandomForestClassifier,
 }
 
 

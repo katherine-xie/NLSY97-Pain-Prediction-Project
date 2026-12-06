@@ -1,8 +1,8 @@
-# Dataset Card
+# Dataset Card — Original NLSY97 Physical Activity and Chronic Dataset Used for Notebook 01
 
 ## Identity and Provenance
 
-- **Dataset name:** The National Longitudinal Survey of Youth 1997 (NLSY97)
+- **Dataset name:** The National Longitudinal Survey of Youth 1997 (NLSY97) — original chronic pain and physical activity extract
 - **Source owner:** U.S. Bureau of Labor Statistics (BLS), The National Longitudinal Surveys Program
 - **Retrieval method and date:** A custom subset of the NLSY97 data was downloaded through the NLS Investigator tool on 11/14/2026
 - **License or access agreement:** NLSY97 is public-use data and may be accessed through the NLS Investigator tool. Follow the official [NLS documentation](https://nlsinfo.org/) for citation, access, and redistribution guidance.
