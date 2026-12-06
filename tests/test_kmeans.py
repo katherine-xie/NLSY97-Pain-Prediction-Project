@@ -1,6 +1,5 @@
 import numpy as np
 import pytest
-
 from sklearn.cluster import KMeans as SklearnKMeans
 from sklearn.exceptions import NotFittedError
 from sklearn.metrics import adjusted_rand_score

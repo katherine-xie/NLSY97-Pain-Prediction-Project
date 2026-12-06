@@ -110,7 +110,7 @@ class KMeans(ClusterMixin, BaseEstimator):
 
             centers = unique_rows[indices].copy()
 
-            for iteration in range(1, self.max_iter + 1):
+            for _iteration in range(1, self.max_iter + 1):
                 # Assign observations to their nearest centroid.
                 distances = self._squared_distances(X, centers)
                 labels = np.argmin(distances, axis=1)
@@ -152,7 +152,7 @@ class KMeans(ClusterMixin, BaseEstimator):
                 best_inertia = inertia
                 best_centers = centers.copy()
                 best_labels = labels.copy()
-                best_n_iter = iteration
+                best_n_iter = _iteration
 
         # Store fitted attributes.
         self.cluster_centers_ = best_centers
