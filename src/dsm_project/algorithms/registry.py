@@ -7,6 +7,7 @@ from typing import Any
 
 from dsm_project.algorithms.linear import BatchLinearRegressor
 from dsm_project.algorithms.student.adaboost_classifier import AdaBoostClassifier
+from dsm_project.algorithms.student.dbscan import DBSCAN
 from dsm_project.algorithms.student.decision_tree_classifier import (
     DecisionTreeClassifier,
 )
@@ -28,6 +29,7 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "adaboost_classifier": AdaBoostClassifier,
     "batch_linear_regression": BatchLinearRegressor,
     "batch_logistic_regression": BatchLogisticRegression,
+    "dbscan": DBSCAN,
     "decision_tree_classifier": DecisionTreeClassifier,
     "kmeans": KMeans,
     "knn_classifier": KNNClassifier,
