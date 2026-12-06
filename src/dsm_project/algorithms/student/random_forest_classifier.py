@@ -87,8 +87,7 @@ class RandomForestClassifier(ClassifierMixin, BaseEstimator):
 
         # Validate the random seed.
         if self.random_state is not None and (
-            type(self.random_state) is not int 
-            or self.random_state < 0
+            type(self.random_state) is not int or self.random_state < 0
         ):
             raise ValueError("random_state must be a nonnegative integer")
 
@@ -98,10 +97,7 @@ class RandomForestClassifier(ClassifierMixin, BaseEstimator):
         else:
             max_features = self.max_features
 
-        if (
-            type(max_features) is not int
-            or not 1 <= max_features <= X.shape[1]
-        ):
+        if type(max_features) is not int or not 1 <= max_features <= X.shape[1]:
             raise ValueError("max_features must be between 1 and n_features")
 
         # Create a reproducible random number generator.
@@ -111,7 +107,6 @@ class RandomForestClassifier(ClassifierMixin, BaseEstimator):
         self.estimators_ = []
 
         for _ in range(self.n_estimators):
-
             # Create a different bootstrap sample for each tree.
             X_sample, y_sample = _bootstrap_sample(X, y, rng)
 
@@ -174,12 +169,14 @@ class RandomForestClassifier(ClassifierMixin, BaseEstimator):
 def test_invalid_inputs():
     """Check that the forest rejects invalid inputs."""
 
-    X = np.array([
-        [0, 0],
-        [1, 1],
-        [2, 0],
-        [3, 1],
-    ])
+    X = np.array(
+        [
+            [0, 0],
+            [1, 1],
+            [2, 0],
+            [3, 1],
+        ]
+    )
     y = np.array([0, 0, 1, 1])
 
     # Number of trees must be positive.

@@ -67,9 +67,7 @@ def test_invalid_inputs():
 
     # Classes must be 0 or 1
     with pytest.raises(ValueError):
-        KNNClassifier(n_neighbors=3).fit(
-            X_train, [0, 0, 1, 2]
-        )
+        KNNClassifier(n_neighbors=3).fit(X_train, [0, 0, 1, 2])
 
     # Prediction data must have the correct num. of features
     model = KNNClassifier(n_neighbors=3).fit(X_train, y_train)
@@ -82,19 +80,23 @@ def test_against_sklearn():
     """Compare my KNN predictions with scikit-learn"""
 
     # Create a small dataset
-    X_train = np.array([
-        [0, 0],
-        [0, 1],
-        [3, 3],
-        [4, 4],
-    ])
+    X_train = np.array(
+        [
+            [0, 0],
+            [0, 1],
+            [3, 3],
+            [4, 4],
+        ]
+    )
 
     y_train = np.array([0, 0, 1, 1])
 
-    X_test = np.array([
-        [0.1, 0.2],
-        [3.5, 3.4],
-    ])
+    X_test = np.array(
+        [
+            [0.1, 0.2],
+            [3.5, 3.4],
+        ]
+    )
 
     # Train my implementation
     my_model = KNNClassifier(n_neighbors=3)

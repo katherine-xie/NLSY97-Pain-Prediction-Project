@@ -41,7 +41,6 @@ def _best_split(
     max_features: int | None = None,
     rng: np.random.Generator | None = None,
 ) -> tuple[int, float] | None:
-
     """Find the feature and threshold that give the best split"""
 
     num_samples, num_features = X.shape
@@ -72,7 +71,6 @@ def _best_split(
 
     # Try each feature
     for feature in feature_indices:
-
         # Find the unique values of this feature
         values = np.unique(X[:, feature])
 
@@ -118,7 +116,6 @@ def _build_tree(
     max_features: int | None = None,
     rng: np.random.Generator | None = None,
 ) -> dict[str, Any]:
-    
     """Build a decision tree using recursive binary splitting"""
 
     # Find the majority class in this group
@@ -132,11 +129,7 @@ def _build_tree(
     }
 
     # Stop if stopping condition reached
-    if (
-        depth >= max_depth
-        or len(y) < min_samples_split
-        or _gini_impurity(y) == 0
-    ):
+    if depth >= max_depth or len(y) < min_samples_split or _gini_impurity(y) == 0:
         return leaf
 
     # Find the best split for this group
@@ -177,7 +170,6 @@ def _build_tree(
         max_features=max_features,
         rng=rng,
     )
-
 
     # Return the completed decision node
     return {
@@ -248,13 +240,12 @@ class DecisionTreeClassifier(ClassifierMixin, BaseEstimator):
             )
 
         if self.random_state is not None and (
-            type(self.random_state) is not int 
-            or self.random_state < 0):
+            type(self.random_state) is not int or self.random_state < 0
+        ):
             raise ValueError("random_state must be a nonnegative integer")
 
         # Create the random number generator.
         rng = np.random.default_rng(self.random_state)
-
 
         # Build and store the decision tree
         self.tree_ = _build_tree(
@@ -265,7 +256,6 @@ class DecisionTreeClassifier(ClassifierMixin, BaseEstimator):
             max_features=self.max_features,
             rng=rng,
         )
-
 
         self.n_features_in_ = X.shape[1]
         self.classes_ = np.array([0, 1])
@@ -337,7 +327,6 @@ class DecisionTreeClassifier(ClassifierMixin, BaseEstimator):
 
         # Follow the branches until we reach a leaf
         while "feature" in node:
-
             feature = node["feature"]
             threshold = node["threshold"]
 

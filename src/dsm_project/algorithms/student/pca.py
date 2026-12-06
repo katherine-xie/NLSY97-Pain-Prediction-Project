@@ -33,18 +33,14 @@ class PCA(TransformerMixin, BaseEstimator):
     def __init__(self, n_components: int = 2) -> None:
         self.n_components = n_components
 
-    def fit(
-        self, X: np.ndarray, y: np.ndarray | None = None
-    ) -> PCA:
+    def fit(self, X: np.ndarray, y: np.ndarray | None = None) -> PCA:
         """Learn principal components from training data."""
 
         X = np.asarray(X, dtype=float)
 
         # Validate the input data
         if X.ndim != 2 or X.shape[0] < 2 or X.shape[1] == 0:
-            raise ValueError(
-                "X must be a 2D array with at least two observations"
-            )
+            raise ValueError("X must be a 2D array with at least two observations")
 
         if not np.isfinite(X).all():
             raise ValueError("X must contain only finite values")
@@ -63,14 +59,10 @@ class PCA(TransformerMixin, BaseEstimator):
         X_centered = X - mean
 
         # Calculate the sample covariance matrix
-        covariance_matrix = (
-            X_centered.T @ X_centered
-        ) / (X.shape[0] - 1)
+        covariance_matrix = (X_centered.T @ X_centered) / (X.shape[0] - 1)
 
         # Calculate eigenvalues and eigenvectors
-        eigenvalues, eigenvectors = np.linalg.eigh(
-            covariance_matrix
-        )
+        eigenvalues, eigenvectors = np.linalg.eigh(covariance_matrix)
 
         # Sort eigenvalues and eigenvectors in descending order
         sorted_indices = np.argsort(eigenvalues)[::-1]
@@ -91,17 +83,11 @@ class PCA(TransformerMixin, BaseEstimator):
         self.n_features_in_ = X.shape[1]
         self.mean_ = mean
 
-        self.components_ = eigenvectors[
-            :, : self.n_components
-        ].T
+        self.components_ = eigenvectors[:, : self.n_components].T
 
-        self.explained_variance_ = eigenvalues[
-            : self.n_components
-        ]
+        self.explained_variance_ = eigenvalues[: self.n_components]
 
-        self.explained_variance_ratio_ = (
-            self.explained_variance_ / total_variance
-        )
+        self.explained_variance_ratio_ = self.explained_variance_ / total_variance
 
         return self
 
@@ -138,9 +124,7 @@ class PCA(TransformerMixin, BaseEstimator):
             raise ValueError("X must be a 2D array")
 
         if X.shape[1] != self.components_.shape[0]:
-            raise ValueError(
-                "X has an incorrect number of components"
-            )
+            raise ValueError("X has an incorrect number of components")
 
         if not np.isfinite(X).all():
             raise ValueError("X must contain only finite values")

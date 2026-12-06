@@ -40,41 +40,51 @@ def test_forward_propagation():
     """Check forward propagation with known weights."""
 
     # Two observations, each with two features.
-    X = np.array([
-        [2.0, 1.0],
-        [0.0, 3.0],
-    ])
+    X = np.array(
+        [
+            [2.0, 1.0],
+            [0.0, 3.0],
+        ]
+    )
 
     # Weights and biases for the hidden layer.
-    W1 = np.array([
-        [1.0, 0.0],
-        [0.0, 1.0],
-    ])
+    W1 = np.array(
+        [
+            [1.0, 0.0],
+            [0.0, 1.0],
+        ]
+    )
     b1 = np.array([0.0, 0.0])
 
     # Weights and biases for the output layer.
-    W2 = np.array([
-        [1.0],
-        [-1.0],
-    ])
+    W2 = np.array(
+        [
+            [1.0],
+            [-1.0],
+        ]
+    )
     b2 = np.array([0.0])
 
     # Perform forward propagation.
     hidden, probabilities = _forward(X, W1, b1, W2, b2)
 
     # Check hidden-layer calculations.
-    expected_hidden = np.array([
-        [2.0, 1.0],
-        [0.0, 3.0],
-    ])
+    expected_hidden = np.array(
+        [
+            [2.0, 1.0],
+            [0.0, 3.0],
+        ]
+    )
 
     np.testing.assert_allclose(hidden, expected_hidden)
 
     # Check the output probabilities.
-    expected_probabilities = np.array([
-        [0.73105858],
-        [0.04742587],
-    ])
+    expected_probabilities = np.array(
+        [
+            [0.73105858],
+            [0.04742587],
+        ]
+    )
 
     np.testing.assert_allclose(
         probabilities,
@@ -115,32 +125,36 @@ def test_binary_cross_entropy():
 def test_backpropagation():
     """Check backpropagation against a numerical gradient."""
 
-    X = np.array([
-        [1.0, 2.0],
-        [3.0, 1.0],
-    ])
+    X = np.array(
+        [
+            [1.0, 2.0],
+            [3.0, 1.0],
+        ]
+    )
     y = np.array([1, 0])
 
     # Fixed weights and biases.
-    W1 = np.array([
-        [0.2, -0.1],
-        [0.3, 0.4],
-    ])
+    W1 = np.array(
+        [
+            [0.2, -0.1],
+            [0.3, 0.4],
+        ]
+    )
     b1 = np.array([0.1, 0.0])
 
-    W2 = np.array([
-        [0.6],
-        [-0.2],
-    ])
+    W2 = np.array(
+        [
+            [0.6],
+            [-0.2],
+        ]
+    )
     b2 = np.array([0.05])
 
     # Calculate predictions.
     hidden, probabilities = _forward(X, W1, b1, W2, b2)
 
     # Calculate gradients using backpropagation.
-    dW1, db1, dW2, db2 = _backward(
-        X, y, hidden, probabilities, W2
-    )
+    dW1, db1, dW2, db2 = _backward(X, y, hidden, probabilities, W2)
 
     # Check gradient shapes.
     assert dW1.shape == W1.shape
@@ -165,9 +179,7 @@ def test_backpropagation():
     loss_minus = _binary_cross_entropy(y, prob_minus)
 
     # Approximate the gradient numerically.
-    numerical_gradient = (
-        loss_plus - loss_minus
-    ) / (2 * epsilon)
+    numerical_gradient = (loss_plus - loss_minus) / (2 * epsilon)
 
     # Compare with the backpropagation gradient.
     assert np.isclose(
@@ -181,12 +193,14 @@ def test_mlp_training_reduces_loss():
     """Check that gradient descent improves the model."""
 
     # Simple dataset with two separable classes.
-    X = np.array([
-        [-2.0],
-        [-1.0],
-        [1.0],
-        [2.0],
-    ])
+    X = np.array(
+        [
+            [-2.0],
+            [-1.0],
+            [1.0],
+            [2.0],
+        ]
+    )
 
     y = np.array([0, 0, 1, 1])
 
@@ -213,12 +227,14 @@ def test_mlp_predictions():
     """Check predictions using learned weights."""
 
     # Simple binary classification problem.
-    X = np.array([
-        [-2.0],
-        [-1.0],
-        [1.0],
-        [2.0],
-    ])
+    X = np.array(
+        [
+            [-2.0],
+            [-1.0],
+            [1.0],
+            [2.0],
+        ]
+    )
 
     y = np.array([0, 0, 1, 1])
 
@@ -321,14 +337,16 @@ def test_mlp_reproducibility():
 def test_mlp_against_sklearn():
     """Compare my MLP predictions with scikit-learn"""
 
-    X = np.array([
-        [-3.0],
-        [-2.0],
-        [-1.0],
-        [1.0],
-        [2.0],
-        [3.0],
-    ])
+    X = np.array(
+        [
+            [-3.0],
+            [-2.0],
+            [-1.0],
+            [1.0],
+            [2.0],
+            [3.0],
+        ]
+    )
 
     y = np.array([0, 0, 0, 1, 1, 1])
 

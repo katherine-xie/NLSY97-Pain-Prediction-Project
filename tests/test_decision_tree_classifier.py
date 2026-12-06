@@ -29,13 +29,15 @@ def test_gini_impurity():
 def test_best_split():
     """Check that the algorithm finds the best split"""
 
-    # Four observations 
-    X = np.array([
-        [1, 0],
-        [2, 1],
-        [3, 0],
-        [4, 1],
-    ])
+    # Four observations
+    X = np.array(
+        [
+            [1, 0],
+            [2, 1],
+            [3, 0],
+            [4, 1],
+        ]
+    )
 
     y = np.array([0, 0, 1, 1])
 
@@ -49,12 +51,14 @@ def test_best_split():
 def test_build_tree():
     """Check that the tree creates the correct branches"""
 
-    X = np.array([
-        [1, 0],
-        [2, 1],
-        [3, 0],
-        [4, 1],
-    ])
+    X = np.array(
+        [
+            [1, 0],
+            [2, 1],
+            [3, 0],
+            [4, 1],
+        ]
+    )
 
     y = np.array([0, 0, 1, 1])
 
@@ -76,12 +80,14 @@ def test_decision_tree_predictions():
     """Check that the decision tree predicts correctly"""
 
     # Training observations
-    X_train = np.array([
-        [1, 0],
-        [2, 1],
-        [3, 0],
-        [4, 1],
-    ])
+    X_train = np.array(
+        [
+            [1, 0],
+            [2, 1],
+            [3, 0],
+            [4, 1],
+        ]
+    )
 
     y_train = np.array([0, 0, 1, 1])
 
@@ -90,10 +96,12 @@ def test_decision_tree_predictions():
     model.fit(X_train, y_train)
 
     # Predict two new observations
-    X_test = np.array([
-        [1.5, 0],
-        [3.5, 1],
-    ])
+    X_test = np.array(
+        [
+            [1.5, 0],
+            [3.5, 1],
+        ]
+    )
 
     predictions = model.predict(X_test)
 
@@ -192,18 +200,21 @@ def test_random_feature_selection():
 
     # Feature 0 can separate the classes.
     # Feature 1 is constant and cannot separate them.
-    X = np.array([
-        [0, 10],
-        [1, 10],
-        [2, 10],
-        [3, 10],
-    ])
+    X = np.array(
+        [
+            [0, 10],
+            [1, 10],
+            [2, 10],
+            [3, 10],
+        ]
+    )
 
     y = np.array([0, 0, 1, 1])
 
     # Seed 0 selects feature 1.
     result = _best_split(
-        X, y,
+        X,
+        y,
         max_features=1,
         rng=np.random.default_rng(0),
     )
@@ -213,7 +224,8 @@ def test_random_feature_selection():
 
     # Seed 1 selects feature 0.
     result = _best_split(
-        X, y,
+        X,
+        y,
         max_features=1,
         rng=np.random.default_rng(1),
     )
@@ -226,12 +238,14 @@ def test_random_features_during_tree_building():
     """Check random feature selection and reproducibility"""
 
     # Only feature 0 can separate the classes
-    X = np.array([
-        [0, 10],
-        [1, 10],
-        [2, 10],
-        [3, 10],
-    ])
+    X = np.array(
+        [
+            [0, 10],
+            [1, 10],
+            [2, 10],
+            [3, 10],
+        ]
+    )
     y = np.array([0, 0, 1, 1])
 
     # Fit two trees using the same random seed
