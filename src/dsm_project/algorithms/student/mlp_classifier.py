@@ -56,10 +56,7 @@ def _binary_cross_entropy(
     probabilities = np.clip(probabilities, 1e-12, 1 - 1e-12)
 
     # Calculate the loss for each observation.
-    losses = -(
-        y * np.log(probabilities)
-        + (1 - y) * np.log(1 - probabilities)
-    )
+    losses = -(y * np.log(probabilities) + (1 - y) * np.log(1 - probabilities))
 
     # Return the average loss.
     return float(np.mean(losses))
@@ -146,8 +143,7 @@ class MLPClassifier(ClassifierMixin, BaseEstimator):
             raise ValueError("learning_rate must be positive and finite")
 
         if self.random_state is not None and (
-            type(self.random_state) is not int
-            or self.random_state < 0
+            type(self.random_state) is not int or self.random_state < 0
         ):
             raise ValueError("random_state must be a nonnegative integer")
 
@@ -156,13 +152,15 @@ class MLPClassifier(ClassifierMixin, BaseEstimator):
         n_features = X.shape[1]
 
         self.W1_ = rng.normal(
-            0, np.sqrt(2 / n_features),
+            0,
+            np.sqrt(2 / n_features),
             size=(n_features, self.hidden_units),
         )
         self.b1_ = np.zeros(self.hidden_units)
 
         self.W2_ = rng.normal(
-            0, np.sqrt(1 / self.hidden_units),
+            0,
+            np.sqrt(1 / self.hidden_units),
             size=(self.hidden_units, 1),
         )
         self.b2_ = np.zeros(1)
@@ -171,20 +169,15 @@ class MLPClassifier(ClassifierMixin, BaseEstimator):
         self.loss_history_ = []
 
         for _ in range(self.n_iterations):
-
             # Step 1: Forward propagation.
-            hidden, probabilities = _forward(
-                X, self.W1_, self.b1_, self.W2_, self.b2_
-            )
+            hidden, probabilities = _forward(X, self.W1_, self.b1_, self.W2_, self.b2_)
 
             # Step 2: Calculate and record the loss.
             loss = _binary_cross_entropy(y, probabilities)
             self.loss_history_.append(loss)
 
             # Step 3: Backpropagation.
-            dW1, db1, dW2, db2 = _backward(
-                X, y, hidden, probabilities, self.W2_
-            )
+            dW1, db1, dW2, db2 = _backward(X, y, hidden, probabilities, self.W2_)
 
             # Step 4: Gradient descent.
             self.W1_ -= self.learning_rate * dW1
@@ -196,7 +189,6 @@ class MLPClassifier(ClassifierMixin, BaseEstimator):
         self.classes_ = np.array([0, 1])
 
         return self
-
 
     def predict_proba(self, X: np.ndarray) -> np.ndarray:
         """Predict probabilities for classes 0 and 1."""
@@ -227,10 +219,7 @@ class MLPClassifier(ClassifierMixin, BaseEstimator):
         probability_one = probabilities.ravel()
 
         # Return probabilities for both classes.
-        return np.column_stack(
-            [1 - probability_one, probability_one]
-        )
-
+        return np.column_stack([1 - probability_one, probability_one])
 
     def predict(self, X: np.ndarray) -> np.ndarray:
         """Predict binary class labels."""
