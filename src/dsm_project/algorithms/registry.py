@@ -10,6 +10,7 @@ from dsm_project.algorithms.student.adaboost_classifier import AdaBoostClassifie
 from dsm_project.algorithms.student.decision_tree_classifier import (
     DecisionTreeClassifier,
 )
+from dsm_project.algorithms.student.kmeans import KMeans
 from dsm_project.algorithms.student.knn_classifier import KNNClassifier
 from dsm_project.algorithms.student.logistic_regression import BatchLogisticRegression
 from dsm_project.algorithms.student.mlp_classifier import MLPClassifier
@@ -28,6 +29,7 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "batch_linear_regression": BatchLinearRegressor,
     "batch_logistic_regression": BatchLogisticRegression,
     "decision_tree_classifier": DecisionTreeClassifier,
+    "kmeans": KMeans,
     "knn_classifier": KNNClassifier,
     "mlp_classifier": MLPClassifier,
     "pca": PCA,

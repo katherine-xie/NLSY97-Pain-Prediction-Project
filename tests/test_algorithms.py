@@ -1,4 +1,4 @@
-"""Mathematical and failure-mode tests for project-owned algorithms."""
+"""Mathematical and failure-mode tests for project-owned algorithms"""
 
 import numpy as np
 import pytest
@@ -60,6 +60,7 @@ def test_student_registry_exposes_only_explicit_implementations() -> None:
         "batch_linear_regression",
         "batch_logistic_regression",
         "decision_tree_classifier",
+        "kmeans",
         "knn_classifier",
         "mlp_classifier",
         "pca",
