@@ -63,6 +63,7 @@ def test_student_registry_exposes_only_explicit_implementations() -> None:
         "decision_tree_classifier",
         "kmeans",
         "knn_classifier",
+        "linear_regression",
         "mlp_classifier",
         "pca",
         "random_forest_classifier",

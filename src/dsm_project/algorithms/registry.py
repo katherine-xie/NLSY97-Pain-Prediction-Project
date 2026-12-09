@@ -13,6 +13,7 @@ from dsm_project.algorithms.student.decision_tree_classifier import (
 )
 from dsm_project.algorithms.student.kmeans import KMeans
 from dsm_project.algorithms.student.knn_classifier import KNNClassifier
+from dsm_project.algorithms.student.linear_regression import LinearRegression
 from dsm_project.algorithms.student.logistic_regression import BatchLogisticRegression
 from dsm_project.algorithms.student.mlp_classifier import MLPClassifier
 from dsm_project.algorithms.student.pca import PCA
@@ -33,6 +34,7 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "decision_tree_classifier": DecisionTreeClassifier,
     "kmeans": KMeans,
     "knn_classifier": KNNClassifier,
+    "linear_regression": LinearRegression,
     "mlp_classifier": MLPClassifier,
     "pca": PCA,
     "random_forest_classifier": RandomForestClassifier,
