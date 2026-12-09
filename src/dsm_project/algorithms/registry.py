@@ -11,6 +11,9 @@ from dsm_project.algorithms.student.dbscan import DBSCAN
 from dsm_project.algorithms.student.decision_tree_classifier import (
     DecisionTreeClassifier,
 )
+from dsm_project.algorithms.student.decision_tree_regressor import (
+    DecisionTreeRegressor,
+)
 from dsm_project.algorithms.student.kmeans import KMeans
 from dsm_project.algorithms.student.knn_classifier import KNNClassifier
 from dsm_project.algorithms.student.linear_regression import LinearRegression
@@ -32,6 +35,7 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
     "batch_logistic_regression": BatchLogisticRegression,
     "dbscan": DBSCAN,
     "decision_tree_classifier": DecisionTreeClassifier,
+    "decision_tree_regressor": DecisionTreeRegressor,
     "kmeans": KMeans,
     "knn_classifier": KNNClassifier,
     "linear_regression": LinearRegression,
@@ -42,25 +46,26 @@ STUDENT_ALGORITHMS: dict[str, EstimatorFactory] = {
 
 
 def registered_student_algorithms() -> tuple[str, ...]:
-    """Return stable public names for student-owned implementations."""
+    """Return stable public names for student-owned implementations"""
 
     return tuple(sorted(STUDENT_ALGORITHMS))
 
 
 def create_student_algorithm(name: str, **parameters: Any) -> Any:
-    """Construct a registered student estimator.
+    """
+    Construct a registered student algorithm
 
     Parameters
     ----------
     name
-        Stable registry name recorded in configuration and model metadata.
+        Stable registry name recorded in configuration and model metadata
     **parameters
-        Explicit constructor parameters for the selected estimator.
+        Explicit constructor parameters for the selected estimator
 
     Raises
     ------
     ValueError
-        If ``name`` has not been registered as student-owned code.
+        If `name` has not been registered as student-owned code
     """
 
     try:
