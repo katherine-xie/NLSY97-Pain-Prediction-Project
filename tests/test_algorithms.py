@@ -61,6 +61,7 @@ def test_student_registry_exposes_only_explicit_implementations() -> None:
         "batch_logistic_regression",
         "dbscan",
         "decision_tree_classifier",
+        "decision_tree_regressor",
         "kmeans",
         "knn_classifier",
         "linear_regression",
