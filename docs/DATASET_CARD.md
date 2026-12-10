@@ -1,4 +1,4 @@
-# Dataset Card — Original NLSY97 Physical Activity and Chronic Dataset Used for Notebook 01
+# Dataset Card — Original NLSY97 Physical Activity and Chronic Dataset Used for Notebook 01 and Notebook 03
 
 ## Identity and Provenance
 
