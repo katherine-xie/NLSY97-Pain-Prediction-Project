@@ -1,4 +1,4 @@
-# Dataset Card — Expanded NLSY97 Lifestyle and Occupation Dataset Used for Notebook 02
+# Dataset Card — Expanded NLSY97 Lifestyle and Occupation Dataset Used for Notebook 02 and Notebook 03
 
 **Note**: This dataset extends the original extract documented in [DATASET_CARD.md](DATASET_CARD.md) to use in Notebook 02, an unsupervised learning investigation of lifestyle patterns among office-oriented workers and workers in physically demanding occupations.
 

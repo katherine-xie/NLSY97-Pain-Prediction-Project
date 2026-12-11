@@ -65,15 +65,12 @@ def test_best_stump():
 
     weights = np.array([0.15, 0.05, 0.65, 0.15])
 
-    feature, threshold, polarity, error = _best_stump(
-        X, y, weights
-    )
+    feature, threshold, polarity, error = _best_stump(X, y, weights)
 
     assert feature == 0
     assert np.isclose(threshold, 2.5)
     assert polarity == 1
     assert np.isclose(error, 0.05)
-
 
 
 def test_weight_update():
@@ -86,9 +83,7 @@ def test_weight_update():
 
     alpha = _stump_weight(0.25)
 
-    updated = _update_weights(
-        y, predictions, weights, alpha
-    )
+    updated = _update_weights(y, predictions, weights, alpha)
 
     # The second observation was misclassified.
     expected = np.array([1 / 6, 0.5, 1 / 6, 1 / 6])

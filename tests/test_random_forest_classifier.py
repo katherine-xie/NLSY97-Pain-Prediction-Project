@@ -37,14 +37,16 @@ def test_bootstrap_sample():
 def test_forest_training():
     """Check that multiple trees are trained reproducibly."""
 
-    X = np.array([
-        [0, 0],
-        [1, 1],
-        [2, 0],
-        [3, 1],
-        [4, 0],
-        [5, 1],
-    ])
+    X = np.array(
+        [
+            [0, 0],
+            [1, 1],
+            [2, 0],
+            [3, 1],
+            [4, 0],
+            [5, 1],
+        ]
+    )
 
     y = np.array([0, 0, 0, 1, 1, 1])
 
@@ -81,14 +83,16 @@ def test_forest_training():
 def test_forest_predictions():
     """Check forest predictions and probability averaging."""
 
-    X = np.array([
-        [0, 0],
-        [1, 1],
-        [2, 0],
-        [3, 1],
-        [4, 0],
-        [5, 1],
-    ])
+    X = np.array(
+        [
+            [0, 0],
+            [1, 1],
+            [2, 0],
+            [3, 1],
+            [4, 0],
+            [5, 1],
+        ]
+    )
 
     y = np.array([0, 0, 0, 1, 1, 1])
 
@@ -99,10 +103,12 @@ def test_forest_predictions():
         random_state=42,
     ).fit(X, y)
 
-    X_test = np.array([
-        [0.5, 0],
-        [4.5, 1],
-    ])
+    X_test = np.array(
+        [
+            [0.5, 0],
+            [4.5, 1],
+        ]
+    )
 
     # Get probabilities and predictions.
     probabilities = forest.predict_proba(X_test)
@@ -119,10 +125,7 @@ def test_forest_predictions():
     )
 
     # Calculate the average manually from individual trees.
-    tree_probabilities = [
-        tree.predict_proba(X_test)
-        for tree in forest.estimators_
-    ]
+    tree_probabilities = [tree.predict_proba(X_test) for tree in forest.estimators_]
 
     expected_probabilities = np.mean(
         tree_probabilities,

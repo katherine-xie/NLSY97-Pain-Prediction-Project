@@ -1,4 +1,4 @@
-"""Mathematical and failure-mode tests for project-owned algorithms."""
+"""Mathematical and failure-mode tests for project-owned algorithms"""
 
 import numpy as np
 import pytest
@@ -59,9 +59,14 @@ def test_student_registry_exposes_only_explicit_implementations() -> None:
         "adaboost_classifier",
         "batch_linear_regression",
         "batch_logistic_regression",
+        "dbscan",
         "decision_tree_classifier",
+        "decision_tree_regressor",
+        "kmeans",
         "knn_classifier",
+        "linear_regression",
         "mlp_classifier",
+        "pca",
         "random_forest_classifier",
     )
     estimator = create_student_algorithm("batch_linear_regression", learning_rate=0.05)

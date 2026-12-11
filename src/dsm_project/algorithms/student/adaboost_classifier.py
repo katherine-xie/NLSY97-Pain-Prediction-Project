@@ -33,9 +33,7 @@ def _weighted_error(
     incorrect = y != predictions
 
     # Sum their weights and divide by the total weight.
-    return float(
-        np.sum(weights[incorrect]) / np.sum(weights)
-    )
+    return float(np.sum(weights[incorrect]) / np.sum(weights))
 
 
 def _best_stump(
@@ -50,7 +48,6 @@ def _best_stump(
 
     # Try each input feature.
     for feature in range(X.shape[1]):
-
         # Sort observations by this feature.
         order = np.argsort(X[:, feature])
         values = X[order, feature]
@@ -75,20 +72,11 @@ def _best_stump(
         ]
 
         for cut in cuts:
-
             # Normal rule: predict 0 on left, 1 on right.
-            normal_error = (
-                positive[cut]
-                + negative[-1]
-                - negative[cut]
-            )
+            normal_error = positive[cut] + negative[-1] - negative[cut]
 
             # Reversed rule: predict 1 on left, 0 on right.
-            reverse_error = (
-                negative[cut]
-                + positive[-1]
-                - positive[cut]
-            )
+            reverse_error = negative[cut] + positive[-1] - positive[cut]
 
             # Determine the threshold.
             if cut == 0:
@@ -96,18 +84,14 @@ def _best_stump(
             elif cut == len(values):
                 threshold = np.inf
             else:
-                threshold = float(
-                    values[cut - 1] / 2 + values[cut] / 2
-                )
+                threshold = float(values[cut - 1] / 2 + values[cut] / 2)
 
             # Compare both classification directions.
             for polarity, error in (
                 (1, normal_error),
                 (-1, reverse_error),
             ):
-                error = float(
-                    np.clip(error / weights.sum(), 0, 1)
-                )
+                error = float(np.clip(error / weights.sum(), 0, 1))
 
                 if error < best_error - 1e-12:
                     best_error = error
@@ -188,28 +172,21 @@ class AdaBoostClassifier(ClassifierMixin, BaseEstimator):
         self.estimator_errors_ = []
 
         for _ in range(self.n_estimators):
-
             # Step 1: Find the best weighted decision stump.
-            feature, threshold, polarity, error = _best_stump(
-                X, y, weights
-            )
+            feature, threshold, polarity, error = _best_stump(X, y, weights)
 
             # Stop if the stump is no better than chance.
             if error >= 0.5 - 1e-12:
                 break
 
             # Step 2: Get the stump predictions.
-            predictions = _stump_predict(
-                X, feature, threshold, polarity
-            )
+            predictions = _stump_predict(X, feature, threshold, polarity)
 
             # Step 3: Calculate the stump's voting weight.
             alpha = _stump_weight(error)
 
             # Step 4: Store the stump and its weight.
-            self.estimators_.append(
-                (feature, threshold, polarity)
-            )
+            self.estimators_.append((feature, threshold, polarity))
             self.estimator_weights_.append(alpha)
             self.estimator_errors_.append(error)
 
@@ -218,9 +195,7 @@ class AdaBoostClassifier(ClassifierMixin, BaseEstimator):
                 break
 
             # Step 5: Update observation weights.
-            weights = _update_weights(
-                y, predictions, weights, alpha
-            )
+            weights = _update_weights(y, predictions, weights, alpha)
 
         self.n_features_in_ = X.shape[1]
         self.classes_ = np.array([0, 1])
@@ -249,9 +224,7 @@ class AdaBoostClassifier(ClassifierMixin, BaseEstimator):
             self.estimator_weights_,
             strict=True,
         ):
-            predictions = _stump_predict(
-                X, feature, threshold, polarity
-            )
+            predictions = _stump_predict(X, feature, threshold, polarity)
 
             # Convert labels 0/1 into votes -1/+1.
             votes = 2 * predictions - 1
@@ -276,6 +249,4 @@ class AdaBoostClassifier(ClassifierMixin, BaseEstimator):
 
         probability_one = 1 / (1 + np.exp(-2 * scores))
 
-        return np.column_stack(
-            [1 - probability_one, probability_one]
-        )
+        return np.column_stack([1 - probability_one, probability_one])

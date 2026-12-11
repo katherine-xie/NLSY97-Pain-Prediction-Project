@@ -12,7 +12,7 @@ class KNNClassifier(ClassifierMixin, BaseEstimator):
     ----------
     n_neighbors : int, default=5
         Number of neighbors used for voting.
-        
+
     """
 
     def __init__(self, n_neighbors: int = 5) -> None:
@@ -20,9 +20,11 @@ class KNNClassifier(ClassifierMixin, BaseEstimator):
 
     def fit(self, X: np.ndarray, y: np.ndarray) -> KNNClassifier:
         """Store validated training features and binary labels."""
-        if isinstance(self.n_neighbors, (bool, np.bool_)) or not isinstance(
-            self.n_neighbors, (int, np.integer)
-        ) or self.n_neighbors < 1:
+        if (
+            isinstance(self.n_neighbors, (bool, np.bool_))
+            or not isinstance(self.n_neighbors, (int, np.integer))
+            or self.n_neighbors < 1
+        ):
             raise ValueError("n_neighbors must be a positive integer")
 
         X = np.asarray(X, dtype=float)
